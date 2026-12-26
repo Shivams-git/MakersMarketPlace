@@ -109,7 +109,7 @@ class SecurityAndValidationIntegrationTest extends IntegrationTestSupport {
 
         // Negative stock and zero price rejected with 400 validation error
         ProductCreateRequest invalidProd = new ProductCreateRequest(
-                "Bad Item", "Desc", "ceramics", BigDecimal.ZERO, -2, null, ProductStatus.PUBLISHED);
+                "Bad Item", "Bad description", "ceramics", BigDecimal.ZERO, -2, null, ProductStatus.PUBLISHED);
         mockMvc.perform(post("/api/seller/products")
                         .header("Authorization", bearer(sellerA))
                         .contentType(MediaType.APPLICATION_JSON)
@@ -119,9 +119,9 @@ class SecurityAndValidationIntegrationTest extends IntegrationTestSupport {
                 .andExpect(jsonPath("$.fieldErrors.length()").value(2));
 
         ProductResponse pA = createProduct(sellerA, new ProductCreateRequest(
-                "Clay Cup", "Cup", "ceramics", new BigDecimal("20.00"), 4, null, ProductStatus.PUBLISHED));
+                "Clay Cup", "Handmade clay cup", "ceramics", new BigDecimal("20.00"), 4, null, ProductStatus.PUBLISHED));
         ProductResponse pB = createProduct(sellerB, new ProductCreateRequest(
-                "Wood Spoon", "Spoon", "woodwork", new BigDecimal("15.00"), 4, null, ProductStatus.PUBLISHED));
+                "Wood Spoon", "Carved wooden spoon", "woodwork", new BigDecimal("15.00"), 4, null, ProductStatus.PUBLISHED));
 
         // Non-positive cart quantity rejected
         mockMvc.perform(post("/api/cart/items")

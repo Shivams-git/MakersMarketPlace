@@ -47,6 +47,18 @@ public class ProductService {
             String query,
             Pageable pageable) {
 
+        return searchPublishedProducts(category, minPrice, maxPrice, query, null, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<ProductResponse> searchPublishedProducts(
+            String category,
+            BigDecimal minPrice,
+            BigDecimal maxPrice,
+            String query,
+            Long ownerId,
+            Pageable pageable) {
+
         if (minPrice != null && maxPrice != null && minPrice.compareTo(maxPrice) > 0) {
             throw new BadRequestException("minPrice cannot be greater than maxPrice");
         }
@@ -57,6 +69,10 @@ public class ProductService {
             }
             List<Predicate> predicates = new ArrayList<>();
             predicates.add(cb.equal(root.get("status"), ProductStatus.PUBLISHED));
+
+            if (ownerId != null) {
+                predicates.add(cb.equal(root.get("seller").get("id"), ownerId));
+            }
 
             if (category != null && !category.isBlank()) {
                 predicates.add(cb.equal(cb.lower(root.get("category")), category.trim().toLowerCase()));
@@ -78,6 +94,23 @@ public class ProductService {
         };
 
         return productRepository.findAll(spec, pageable).map(ProductService::toResponse);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<ProductResponse> searchPublishedProductsByTag(String tag, Pageable pageable) {
+        return productRepository.findDistinctByStatusAndCategoryIgnoreCase(ProductStatus.PUBLISHED, tag.trim(), pageable)
+                .map(ProductService::toResponse);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<ProductResponse> findPublishedProductsByOwner(Long ownerId, Pageable pageable) {
+        User owner = userRepository.findById(ownerId)
+                .orElseThrow(() -> new ResourceNotFoundException("Seller not found: " + ownerId));
+        if (owner.getRole() != Role.SELLER) {
+            throw new ResourceNotFoundException("Seller not found: " + ownerId);
+        }
+        return productRepository.findByStatusAndSellerId(ProductStatus.PUBLISHED, ownerId, pageable)
+                .map(ProductService::toResponse);
     }
 
     @Transactional(readOnly = true)
@@ -145,6 +178,21 @@ public class ProductService {
         if (request.photoUrl() != null) {
             product.setPhotoUrl(request.photoUrl());
         }
+        return toResponse(productRepository.save(product));
+    }
+
+    @Transactional
+    public ProductResponse patchProduct(Long sellerId, Long productId, ProductPatchRequest request) {
+        Product product = getOwnedProduct(sellerId, productId);
+        if (product.getStatus() == ProductStatus.ARCHIVED) {
+            throw new ConflictException("PRODUCT_ARCHIVED", "Archived products cannot be edited");
+        }
+        if (request.title() != null) product.setTitle(request.title());
+        if (request.description() != null) product.setDescription(request.description());
+        if (request.category() != null) product.setCategory(request.category());
+        if (request.price() != null) product.setPrice(request.price());
+        if (request.stockQuantity() != null) product.setStockQuantity(request.stockQuantity());
+        if (request.photoUrl() != null) product.setPhotoUrl(request.photoUrl());
         return toResponse(productRepository.save(product));
     }
 

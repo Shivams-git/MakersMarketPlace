@@ -14,15 +14,15 @@ public class ProductDtos {
 
     public record ProductCreateRequest(
             @NotBlank(message = "Title is required")
-            @Size(max = 160, message = "Title must be at most 160 characters")
+            @Size(min = 2, max = 100, message = "Title must be between 2 and 100 characters")
             String title,
 
             @NotBlank(message = "Description is required")
-            @Size(max = 2000, message = "Description must be at most 2000 characters")
+            @Size(min = 5, max = 1000, message = "Description must be between 5 and 1000 characters")
             String description,
 
             @NotBlank(message = "Category is required")
-            @Size(max = 80, message = "Category must be at most 80 characters")
+            @Size(min = 1, max = 40, message = "Category tag must be between 1 and 40 characters")
             String category,
 
             @NotNull(message = "Price is required")
@@ -41,15 +41,15 @@ public class ProductDtos {
 
     public record ProductUpdateRequest(
             @NotBlank(message = "Title is required")
-            @Size(max = 160, message = "Title must be at most 160 characters")
+            @Size(min = 2, max = 100, message = "Title must be between 2 and 100 characters")
             String title,
 
             @NotBlank(message = "Description is required")
-            @Size(max = 2000, message = "Description must be at most 2000 characters")
+            @Size(min = 5, max = 1000, message = "Description must be between 5 and 1000 characters")
             String description,
 
             @NotBlank(message = "Category is required")
-            @Size(max = 80, message = "Category must be at most 80 characters")
+            @Size(min = 1, max = 40, message = "Category tag must be between 1 and 40 characters")
             String category,
 
             @NotNull(message = "Price is required")
@@ -67,6 +67,15 @@ public class ProductDtos {
     public record ProductStatusRequest(
             @NotNull(message = "Status is required")
             ProductStatus status
+    ) {}
+
+    public record ProductPatchRequest(
+            @Size(min = 2, max = 100, message = "Title must be between 2 and 100 characters") String title,
+            @Size(min = 5, max = 1000, message = "Description must be between 5 and 1000 characters") String description,
+            @Size(min = 1, max = 40, message = "Category tag must be between 1 and 40 characters") String category,
+            @DecimalMin(value = "0.01", message = "Price must be greater than 0") BigDecimal price,
+            @Min(value = 0, message = "Stock quantity cannot be negative") Integer stockQuantity,
+            @Size(max = 500, message = "Photo URL must be at most 500 characters") String photoUrl
     ) {}
 
     public record ProductResponse(

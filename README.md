@@ -6,6 +6,9 @@ Spring Boot REST API for an independent makers marketplace supporting product di
 
 - **Authentication & Authorization**: Stateless JWT authentication (`BCrypt` password hashing) with `SHOPPER` and `SELLER` roles and strict backend resource ownership checks.
 - **Product Discovery**: Sellers manage `DRAFT`, `PUBLISHED`, and `ARCHIVED` listings with category, server-side price, nonnegative stock, and photo uploads (`/api/seller/products/{id}/photo`). Public catalog (`/api/products`) exposes only `PUBLISHED` listings with category, price range (`minPrice`/`maxPrice`), keyword (`q`), and pagination filters.
+- **Seller Profiles**: Sellers maintain a public shop name, contact email, description, and up to ten category tags. Public profile browsing and tag search are paginated; sellers can create, replace, or partially update their own profile.
+- **Request Validation**: Request bodies and pagination, path, and query values are validated before service changes. Invalid requests return HTTP 400 with field details in the error response.
+- **Paginated Collections**: Product and seller-profile collection responses include `content`, `page`, `size`, `totalElements`, `totalPages`, `first`, and `last`. Pages are zero-based, default to page `0` and size `10`, and accept sizes from `1` to `100`.
 - **Cart Management**: Shoppers manage their own cart with positive quantities (`>= 1`). Adding an item to a cart **never reserves or decrements stock**.
 - **Stock-Safe Checkout**:
   - One seller per checkout (automatic when cart holds one seller; pass `sellerId` when cart holds items from multiple sellers).
@@ -98,14 +101,24 @@ Integration tests cover:
 
 ### Public Discovery & Files
 - `GET /api/products` — Filter published products (`category`, `minPrice`, `maxPrice`, `q`, pagination)
+- `GET /api/products/tag/{tag}` — Search published products by category tag
+- `GET /api/products/owner/{ownerId}` — List a seller's published products (404 if seller does not exist)
 - `GET /api/products/{id}` — View published product details
+- `GET /api/profiles` — Browse seller profiles (`tag`, `page`, `size`)
+- `GET /api/profiles/tag/{tag}` — Search seller profiles by category tag
+- `GET /api/profiles/{id}` — View a public seller profile
 - `GET /api/files/{filename}` — Serve uploaded product photo
 
 ### Seller Listings & Fulfilment (`ROLE_SELLER`)
+- `GET /api/seller/profile` — View the authenticated seller's profile
+- `POST /api/seller/profile` — Create the profile for a registered seller
+- `PUT /api/seller/profile` — Replace all profile details
+- `PATCH /api/seller/profile` — Update supplied profile details; `{}` is a valid no-op
 - `GET /api/seller/products` — List seller's own listings (optional `status`)
 - `GET /api/seller/products/{id}` — Get owned listing
 - `POST /api/seller/products` — Create listing (`DRAFT` or `PUBLISHED`)
 - `PUT /api/seller/products/{id}` — Update owned non-archived listing
+- `PATCH /api/seller/products/{id}` — Partially update an owned non-archived listing; `{}` is a valid no-op
 - `PATCH /api/seller/products/{id}/status` — Transition status (`DRAFT`, `PUBLISHED`, `ARCHIVED`)
 - `POST /api/seller/products/{id}/photo` — Upload product image (`multipart/form-data`, `file`)
 - `GET /api/seller/orders` — List incoming orders for seller

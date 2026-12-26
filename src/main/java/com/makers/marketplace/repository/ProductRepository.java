@@ -24,6 +24,10 @@ public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpec
 
     Page<Product> findBySellerIdAndStatus(Long sellerId, ProductStatus status, Pageable pageable);
 
+    Page<Product> findDistinctByStatusAndCategoryIgnoreCase(ProductStatus status, String category, Pageable pageable);
+
+    Page<Product> findByStatusAndSellerId(ProductStatus status, Long sellerId, Pageable pageable);
+
     /**
      * Acquires pessimistic write locks in deterministic ID order so concurrent
      * multi-item checkouts cannot deadlock and always read fresh committed stock.

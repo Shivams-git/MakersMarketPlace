@@ -53,6 +53,10 @@ public class DataSeeder implements CommandLineRunner {
                 "Timber & Grain Workshop",
                 Role.SELLER
         ));
+        claySeller.setStoreDescription("Small-batch wheel-thrown ceramics made by hand in our neighborhood studio.");
+        claySeller.setCategoryTags(List.of("ceramics", "pottery", "homeware"));
+        woodSeller.setStoreDescription("Thoughtful, hand-finished wooden goods made from responsibly sourced timber.");
+        woodSeller.setCategoryTags(List.of("woodwork", "homeware"));
 
         userRepository.save(new User(
                 "aria@shopper.local",

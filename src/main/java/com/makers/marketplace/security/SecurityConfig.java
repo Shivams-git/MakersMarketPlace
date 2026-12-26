@@ -44,7 +44,7 @@ public class SecurityConfig {
                                 exceptionResolver.resolveException(request, response, null, accessDeniedException)))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/register", "/api/auth/login").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/products/**", "/api/files/**", "/api/health").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/products/**", "/api/profiles/**", "/api/files/**", "/api/health").permitAll()
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
                         .requestMatchers("/h2-console/**").permitAll()
                         .requestMatchers("/api/seller/**").hasRole("SELLER")
