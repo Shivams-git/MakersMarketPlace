@@ -5,10 +5,10 @@ Spring Boot REST API for an independent makers marketplace supporting product di
 ## Key Features & Business Rules
 
 - **Authentication & Authorization**: Stateless JWT authentication (`BCrypt` password hashing) with `SHOPPER` and `SELLER` roles and strict backend resource ownership checks.
-- **Product Discovery**: Sellers manage `DRAFT`, `PUBLISHED`, and `ARCHIVED` listings with category, server-side price, nonnegative stock, and photo uploads (`/api/seller/products/{id}/photo`). Public catalog (`/api/products`) exposes only `PUBLISHED` listings with category, price range (`minPrice`/`maxPrice`), keyword (`q`), and pagination filters.
+- **Product Discovery**: Sellers manage `DRAFT`, `PUBLISHED`, and `ARCHIVED` listings with category, server-side price, nonnegative stock, and photo uploads (`/api/seller/products/{id}/photo`). Public catalog (`/api/products`) exposes only `PUBLISHED` listings with category, price range (`minPrice`/`maxPrice`), keyword (`q`), seller (`ownerId`), and pagination filters.
 - **Seller Profiles**: Sellers maintain a public shop name, contact email, description, and up to ten category tags. Public profile browsing and tag search are paginated; sellers can create, replace, or partially update their own profile.
 - **Request Validation**: Request bodies and pagination, path, and query values are validated before service changes. Invalid requests return HTTP 400 with field details in the error response.
-- **Paginated Collections**: Product and seller-profile collection responses include `content`, `page`, `size`, `totalElements`, `totalPages`, `first`, and `last`. Pages are zero-based, default to page `0` and size `10`, and accept sizes from `1` to `100`.
+- **Paginated Collections**: Product and seller-profile collection responses include `content`, `page`, `size`, `totalElements`, `totalPages`, `first`, and `last`. Pages are zero-based, default to page `0` and size `10`, and accept sizes from `1` to `100`. When there are no matching records, `totalPages` is `0` and both `first` and `last` are `true`.
 - **Cart Management**: Shoppers manage their own cart with positive quantities (`>= 1`). Adding an item to a cart **never reserves or decrements stock**.
 - **Stock-Safe Checkout**:
   - One seller per checkout (automatic when cart holds one seller; pass `sellerId` when cart holds items from multiple sellers).
@@ -81,6 +81,7 @@ Integration tests cover:
 1. `MarketplaceFlowIntegrationTest`: End-to-end ceramics filtering, photo upload/download, non-reserving cart add, simulated checkout, price change & listing archive preservation, seller shipment, in-app notification, and order history verification.
 2. `SecurityAndValidationIntegrationTest`: JWT auth, `SHOPPER`/`SELLER` role boundaries, cross-user ownership checks (`403 Forbidden`), input validation (`400 Bad Request`), status transitions (`409 Conflict`), and single-seller-per-checkout rules.
 3. `StockSafetyConcurrencyIntegrationTest`: Real concurrent HTTP checkout race for the last unit (`1` succeeds with `201`, `1` fails with `409`, stock reaches `0`), plus multi-item atomic rollback when one line lacks stock or is archived.
+4. `SellerProfileIntegrationTest`: Seller profile creation, public tag search, paginated response metadata, PATCH no-op and null validation, product tag/owner searches, and missing seller handling.
 
 ## Sample Seed Accounts (`app.seed.enabled=true`)
 
@@ -100,7 +101,7 @@ Integration tests cover:
 - `GET /api/auth/me` — Current authenticated user profile
 
 ### Public Discovery & Files
-- `GET /api/products` — Filter published products (`category`, `minPrice`, `maxPrice`, `q`, pagination)
+- `GET /api/products` — Filter published products (`category`, `minPrice`, `maxPrice`, `q`, `ownerId`, pagination)
 - `GET /api/products/tag/{tag}` — Search published products by category tag
 - `GET /api/products/owner/{ownerId}` — List a seller's published products (404 if seller does not exist)
 - `GET /api/products/{id}` — View published product details
